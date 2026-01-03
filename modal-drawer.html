@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pipex Modals & Drawers – Carbon/Material/Ant System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        /* ---------- Design Tokens ---------- */
+        :root{
+            /* Colors */
+            --text-primary:#121627;
+            --text-secondary:#3D487B;
+            --text-muted:#5E6CA9;
+            --text-disabled:#AAB4E0;
+            --brand-core:#14279B;
+            --semantic-error:#DC2626;
+            --semantic-success:#16A34A;
+            --semantic-warning:#D97706;
+            --semantic-info:#2563EB;
+            --surface-card:#FFFFFF;
+            --border-subtle:#E0E5FA;
+            --border-default:#CCD3F0;
+            --overlay-default:rgba(9,12,26,.55);
+            --shadow-3:0 18px 46px rgba(15,23,42,.20);
+            --radius-md:12px;
+            --radius-lg:16px;
+            --radius-xl:20px;
+            --spacing-xs:4px;
+            --spacing-sm:8px;
+            --spacing-md:12px;
+            --spacing-lg:16px;
+            --spacing-xl:20px;
+            --spacing-xxl:24px;
+            --focus-brand:2px solid var(--brand-core);
+        }
+
+        /* ---------- Global Reset ---------- */
+        *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+        body{background:#F7F9FF;color:var(--text-primary);line-height:1.5;}
+
+        /* ---------- Buttons ---------- */
+        .btn{
+            display:inline-flex;align-items:center;justify-content:center;
+            padding:10px var(--spacing-lg);font-size:13px;font-weight:700;
+            border-radius:var(--radius-md);cursor:pointer;border:1px solid transparent;
+            transition:background .2s,color .2s,transform .1s;
+        }
+        .btn:active{transform:scale(.98);}
+        .btn-primary{background:var(--brand-core);color:#fff;}
+        .btn-primary:hover{background:#0f1e7a;}
+        .btn-secondary{background:var(--surface-card);color:var(--text-primary);border:1px solid var(--border-default);}
+        .btn-secondary:hover{background:#f0f3ff;}
+        .btn-danger{background:var(--semantic-error);color:#fff;}
+        .btn-danger:hover{background:#b71c1c;}
+        .btn-group{display:flex;gap:var(--spacing-sm);}
+        .btn-group-right{justify-content:flex-end;}
+
+        /* ---------- Overlay ---------- */
+        .overlay{
+            position:fixed;inset:0;z-index:998;
+            background:var(--overlay-default);
+            opacity:0;pointer-events:none;transition:opacity .25s ease;
+        }
+        .overlay.active{opacity:1;pointer-events:all;}
+
+        /* ---------- Modal Base ---------- */
+        .modal{
+            position:fixed;top:50%;left:50%;z-index:999;
+            max-height:calc(100vh - 64px);
+            background:var(--surface-card);border-radius:var(--radius-xl);
+            box-shadow:var(--shadow-3);overflow:hidden;
+            display:flex;flex-direction:column;
+            opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.95);
+            transition:opacity .25s ease,transform .25s ease;
+        }
+        .modal.active{opacity:1;pointer-events:all;transform:translate(-50%,-50%) scale(1);}
+        .modal-sm{width:360px;}
+        .modal-md{width:520px;}
+        .modal-lg{width:720px;}
+        .modal-header{
+            padding:var(--spacing-xl) var(--spacing-xxl) var(--spacing-md);
+            background:linear-gradient(180deg,rgba(237,241,255,.75),rgba(255,255,255,0));
+            border-bottom:1px solid var(--border-subtle);
+        }
+        .modal-title{font-size:16px;font-weight:800;line-height:1.4;}
+        .modal-subtitle{font-size:13px;color:var(--text-secondary);margin-top:2px;}
+        .modal-body{flex:1;overflow-y:auto;padding:var(--spacing-lg) var(--spacing-xxl);}
+        .modal-footer{
+            padding:var(--spacing-lg) var(--spacing-xxl);
+            background:rgba(255,255,255,.85);
+            border-top:1px solid var(--border-subtle);
+        }
+
+        /* ---------- Drawer Base ---------- */
+        .drawer{
+            position:fixed;z-index:999;background:var(--surface-card);
+            box-shadow:var(--shadow-3);border-radius:var(--radius-xl);
+            display:flex;flex-direction:column;overflow:hidden;
+            opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+        }
+        .drawer-sm{width:360px;}
+        .drawer-md{width:440px;}
+        .drawer-lg{width:520px;}
+        .drawer-right{top:0;right:0;height:100%;border-top-right-radius:0;border-bottom-right-radius:0;transform:translateX(100%);}
+        .drawer-left{top:0;left:0;height:100%;border-top-left-radius:0;border-bottom-left-radius:0;transform:translateX(-100%);}
+        .drawer-bottom{left:0;right:0;bottom:0;height:min(78vh,560px);border-bottom-left-radius:0;border-bottom-right-radius:0;border-top-left-radius:var(--radius-xl);border-top-right-radius:var(--radius-xl);transform:translateY(100%);}
+        .drawer.active{opacity:1;pointer-events:all;transform:translate(0);}
+        .drawer-header{
+            padding:var(--spacing-xl) var(--spacing-xxl) var(--spacing-md);
+            background:linear-gradient(180deg,rgba(237,241,255,.75),rgba(255,255,255,0));
+            border-bottom:1px solid var(--border-subtle);
+        }
+        .drawer-body{flex:1;overflow-y:auto;padding:var(--spacing-lg) var(--spacing-xxl);}
+        .drawer-footer{
+            padding:var(--spacing-lg) var(--spacing-xxl);
+            background:rgba(255,255,255,.85);
+            border-top:1px solid var(--border-subtle);
+        }
+        .grabber{
+            width:40px;height:4px;background:var(--text-muted);border-radius:2px;
+            margin:var(--spacing-sm) auto var(--spacing-md);
+        }
+
+        /* ---------- Form Helpers ---------- */
+        .field{margin-bottom:var(--spacing-lg);}
+        label{font-size:12px;font-weight:700;color:var(--text-secondary);}
+        input,textarea{width:100%;padding:10px;border:1px solid var(--border-default);border-radius:var(--radius-md);margin-top:4px;font-size:14px;}
+        input:focus,textarea:focus{outline:none;border-color:var(--brand-core);box-shadow:0 0 0 3px rgba(20,39,155,.16);}
+        .helper{font-size:12px;color:var(--text-muted);margin-top:4px;}
+        .helper.error{color:var(--semantic-error);font-weight:600;}
+
+        /* ---------- Demo Controls ---------- */
+        .demo-controls{position:fixed;top:var(--spacing-lg);left:var(--spacing-lg);display:flex;flex-direction:column;gap:var(--spacing-md);z-index:1000;}
+        @media (max-width:768px){
+            .modal{width:calc(100vw - 32px)!important;max-height:90vh;}
+            .drawer-right,.drawer-left{display:none;}
+            .drawer-bottom{width:100%;}
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- DEMO CONTROLS -->
+<div class="demo-controls">
+    <button class="btn btn-primary" onclick="openModal('info')">Info Modal</button>
+    <button class="btn btn-primary" onclick="openModal('confirm')">Confirm Modal</button>
+    <button class="btn btn-danger" onclick="openModal('destructive')">Destructive Modal</button>
+    <button class="btn btn-secondary" onclick="openModal('short')">Short-Form Modal</button>
+    <button class="btn btn-primary" onclick="openDrawer('right')">Right Drawer</button>
+    <button class="btn btn-primary" onclick="openDrawer('left')">Left Drawer</button>
+    <button class="btn btn-primary" onclick="openDrawer('bottom')">Bottom Sheet</button>
+</div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- MODALS -->
+<div class="modal modal-md" id="infoModal">
+    <div class="modal-header">
+        <div class="modal-title">RFQ Details</div>
+        <div class="modal-subtitle">Quick preview of request #12345</div>
+    </div>
+    <div class="modal-body">
+        <p style="font-size:14px;color:var(--text-secondary);">This is a short detail view. Content remains concise and focused.</p>
+    </div>
+    <div class="modal-footer btn-group btn-group-right">
+        <button class="btn btn-secondary" onclick="closeAll()">Close</button>
+    </div>
+</div>
+
+<div class="modal modal-sm" id="confirmModal">
+    <div class="modal-header">
+        <div class="modal-title">Confirm Action</div>
+    </div>
+    <div class="modal-body">
+        <p style="font-size:14px;">Are you sure you want to publish this RFQ?</p>
+    </div>
+    <div class="modal-footer btn-group btn-group-right">
+        <button class="btn btn-secondary" onclick="closeAll()">Cancel</button>
+        <button class="btn btn-primary" onclick="closeAll()">Publish</button>
+    </div>
+</div>
+
+<div class="modal modal-sm" id="destructiveModal">
+    <div class="modal-header">
+        <div class="modal-title" style="color:var(--semantic-error);">Delete RFQ</div>
+    </div>
+    <div class="modal-body">
+        <p style="font-size:14px;">This will permanently delete the RFQ and all associated quotes. This action cannot be undone.</p>
+    </div>
+    <div class="modal-footer btn-group btn-group-right">
+        <button class="btn btn-secondary" onclick="closeAll()">Cancel</button>
+        <button class="btn btn-danger" onclick="closeAll()">Delete</button>
+    </div>
+</div>
+
+<div class="modal modal-md" id="shortFormModal">
+    <div class="modal-header">
+        <div class="modal-title">Add Internal Note</div>
+    </div>
+    <div class="modal-body">
+        <div class="field">
+            <label>Note Title</label>
+            <input placeholder="e.g. Follow-up required">
+        </div>
+        <div class="field">
+            <label>Message</label>
+            <textarea rows="3" placeholder="Type your note here…"></textarea>
+            <div class="helper">Max 250 characters</div>
+        </div>
+    </div>
+    <div class="modal-footer btn-group btn-group-right">
+        <button class="btn btn-secondary" onclick="closeAll()">Cancel</button>
+        <button class="btn btn-primary" onclick="closeAll()">Save Note</button>
+    </div>
+</div>
+
+<!-- DRAWERS -->
+<div class="drawer drawer-right drawer-md" id="rightDrawer">
+    <div class="drawer-header">
+        <div class="modal-title">Supplier Details</div>
+    </div>
+    <div class="drawer-body">
+        <p style="font-size:14px;color:var(--text-secondary);">Background list remains visible while you inspect supplier data.</p>
+    </div>
+    <div class="drawer-footer btn-group btn-group-right">
+        <button class="btn btn-secondary" onclick="closeAll()">Close</button>
+    </div>
+</div>
+
+<div class="drawer drawer-left drawer-sm" id="leftDrawer">
+    <div class="drawer-header">
+        <div class="modal-title">Filters</div>
+    </div>
+    <div class="drawer-body">
+        <div class="field">
+            <label>Status</label>
+            <select style="width:100%;padding:10px;border:1px solid var(--border-default);border-radius:var(--radius-md);">
+                <option>All</option>
+                <option>Open</option>
+                <option>Closed</option>
+            </select>
+        </div>
+        <div class="field">
+            <label>Country</label>
+            <input placeholder="Type country">
+        </div>
+    </div>
+    <div class="drawer-footer btn-group btn-group-right">
+        <button class="btn btn-secondary" onclick="closeAll()">Reset</button>
+        <button class="btn btn-primary" onclick="closeAll()">Apply</button>
+    </div>
+</div>
+
+<div class="drawer drawer-bottom" id="bottomSheet">
+    <div class="grabber"></div>
+    <div class="drawer-header">
+        <div class="modal-title">Quick Actions</div>
+    </div>
+    <div class="drawer-body">
+        <button class="btn btn-primary" style="width:100%;margin-bottom:var(--spacing-sm);">Request Quote</button>
+        <button class="btn btn-secondary" style="width:100%;">Save View</button>
+    </div>
+</div>
+
+<script>
+    const overlay = document.getElementById('overlay');
+    function openModal(type){
+        closeAll();
+        overlay.classList.add('active');
+        document.getElementById(type+'Modal').classList.add('active');
+    }
+    function openDrawer(side){
+        closeAll();
+        overlay.classList.add('active');
+        document.getElementById(side==='right'?'rightDrawer':side==='left'?'leftDrawer':'bottomSheet').classList.add('active');
+    }
+    function closeAll(){
+        overlay.classList.remove('active');
+        document.querySelectorAll('.modal,.drawer').forEach(el=>el.classList.remove('active'));
+    }
+</script>
+</body>
+</html>
